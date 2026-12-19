@@ -34,7 +34,7 @@ const NAV_ITEMS = [
   { href: "/compare", label: "Compare products", icon: Scale },
   { href: "/wishlist", label: "Wishlist", icon: Heart },
   { href: "/history", label: "Shopping history", icon: History },
-  { href: "/discover#categories", label: "Categories", icon: Grid3X3 },
+  { href: "/categories", label: "Categories", icon: Grid3X3 },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
@@ -99,7 +99,6 @@ export function AppShell({
 
   const isNavActive = (href: string) => {
     if (href === "/dashboard") return pathname === "/dashboard";
-    if (href === "/discover#categories") return false;
     return pathname.startsWith(href);
   };
 

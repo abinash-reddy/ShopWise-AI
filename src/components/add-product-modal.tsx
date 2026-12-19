@@ -19,6 +19,7 @@ export function AddProductModal({
   onSave: (product: Product) => void;
 }) {
   const [urlInput, setUrlInput] = useState("");
+  const [urlError, setUrlError] = useState<string | null>(null);
   const [fetching, setFetching] = useState(false);
   const [fetchMessage, setFetchMessage] = useState<string | null>(null);
 
@@ -37,7 +38,13 @@ export function AddProductModal({
   if (!open) return null;
 
   const handleFetchUrl = async () => {
-    if (!urlInput.trim()) return;
+    const trimmed = urlInput.trim();
+    if (!trimmed) return;
+    if (!/^https?:\/\//i.test(trimmed)) {
+      setUrlError("Enter a full link starting with https://");
+      return;
+    }
+    setUrlError(null);
     setFetching(true);
     setFetchMessage(null);
     try {
@@ -147,13 +154,21 @@ export function AddProductModal({
           <div className="flex gap-2">
             <Input
               value={urlInput}
-              onChange={(e) => setUrlInput(e.target.value)}
+              onChange={(e) => {
+                setUrlInput(e.target.value);
+                if (urlError) setUrlError(null);
+              }}
               placeholder="https://example.com/product/..."
             />
             <Button type="button" variant="outline" onClick={handleFetchUrl} disabled={fetching}>
-              {fetching ? <Loader2 className="h-4 w-4 animate-spin" /> : "Fetch Info"}
+              {fetching ? <Loader2 className="h-4 w-4 animate-spin" /> : "Fetch info"}
             </Button>
           </div>
+          {urlError && (
+            <p className="mt-1.5 text-[12px] font-medium text-[#C53B29] dark:text-chilli">
+              {urlError}
+            </p>
+          )}
           {fetchMessage && (
             <p className="mt-2 text-xs text-muted-foreground">{fetchMessage}</p>
           )}

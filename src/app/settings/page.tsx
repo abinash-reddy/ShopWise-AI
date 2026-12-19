@@ -14,6 +14,7 @@ import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { ScoringWeightsEditor } from "@/components/scoring-weights-editor";
 import {
   clearAllWorkspaceData,
   DEFAULT_SETTINGS,
@@ -41,7 +42,13 @@ export default function SettingsPage() {
 
   const handleSave = () => {
     saveSettings(settings);
-    toast.success("Workspace preferences saved locally.");
+    toast.success("Preferences saved.");
+  };
+
+  const handleWeightsChange = (next: ScoringWeights) => {
+    const updated = { ...settings, scoringWeights: next };
+    setSettings(updated);
+    saveSettings(updated);
   };
 
   const handleExport = () => {
@@ -57,7 +64,11 @@ export default function SettingsPage() {
   };
 
   const handleClear = () => {
-    if (!confirm("Clear all saved wishlist items, shopping history, comparisons, and custom products?")) {
+    if (
+      !confirm(
+        "Clear all saved wishlist items, shopping history, comparisons, and custom products?"
+      )
+    ) {
       return;
     }
     clearAllWorkspaceData();
@@ -65,15 +76,13 @@ export default function SettingsPage() {
     toast.info("Local workspace cleared.");
   };
 
-  const weightTotal = Object.values(settings.scoringWeights).reduce((a, b) => a + b, 0);
-
   return (
     <AppShell
       title="Settings"
-      subtitle="Configure your currency, transparent heuristic weights, demo catalog visibility, and local data privacy."
+      subtitle="Configure scoring weights, currency, sample data visibility, and local browser privacy."
       actions={
         <Button size="sm" onClick={handleSave}>
-          Save Preferences
+          Save preferences
         </Button>
       }
     >
@@ -81,47 +90,50 @@ export default function SettingsPage() {
         {/* Gemini API Status */}
         <Card>
           <CardContent className="p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold">Gemini API Status (Server-Side)</h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display text-[1.1rem] font-bold">
+                Gemini API status (server-side)
+              </h2>
               {health?.geminiConfigured ? (
-                <Badge variant="success">
+                <Badge variant="deal">
                   <CheckCircle2 className="h-3 w-3" />
                   Connected
                 </Badge>
               ) : (
                 <Badge variant="warning">
                   <Info className="h-3 w-3" />
-                  Fallback Mode
+                  Fallback mode
                 </Badge>
               )}
             </div>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              {health?.notice ?? "Checking server configuration..."}
+            <p className="text-[13.5px] leading-relaxed text-muted-foreground">
+              {health?.notice ?? "Checking server configuration…"}
             </p>
             {health?.model && (
-              <p className="text-xs font-mono bg-surface-muted rounded-lg px-3 py-1.5">
-                Active Model: {health.model}
+              <p className="rounded-[10px] bg-surface-muted px-3 py-1.5 font-mono text-[12px]">
+                Active model: {health.model}
               </p>
             )}
-            <div className="rounded-xl bg-surface-muted p-3 text-[11px] font-mono text-muted-foreground">
-              <div># .env.local (server-only, never exposed to browser)</div>
-              <div>GEMINI_API_KEY=your_api_key_here</div>
-              <div>GEMINI_MODEL=gemini-2.5-flash</div>
-            </div>
           </CardContent>
         </Card>
 
-        {/* Locale & Demo Mode */}
+        {/* Region & Sample Data */}
         <Card>
           <CardContent className="p-5 space-y-4">
-            <h2 className="text-base font-bold">Region & Data Sources</h2>
+            <h2 className="font-display text-[1.1rem] font-bold">
+              Region and data sources
+            </h2>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-medium block mb-1">Default Currency</label>
+                <label className="mb-1 block text-[13px] font-medium">
+                  Default currency
+                </label>
                 <select
                   value={settings.currency}
-                  onChange={(e) => setSettings((s) => ({ ...s, currency: e.target.value }))}
-                  className="h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm"
+                  onChange={(e) =>
+                    setSettings((s) => ({ ...s, currency: e.target.value }))
+                  }
+                  className="h-10 w-full rounded-[10px] border border-line bg-surface px-3 text-[14px]"
                 >
                   <option value="INR">INR (₹)</option>
                   <option value="USD">USD ($)</option>
@@ -130,110 +142,75 @@ export default function SettingsPage() {
                 </select>
               </div>
               <div>
-                <label className="text-xs font-medium block mb-1">Country / Region</label>
+                <label className="mb-1 block text-[13px] font-medium">
+                  Country or region
+                </label>
                 <input
                   value={settings.country}
-                  onChange={(e) => setSettings((s) => ({ ...s, country: e.target.value }))}
-                  className="h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm"
+                  onChange={(e) =>
+                    setSettings((s) => ({ ...s, country: e.target.value }))
+                  }
+                  className="h-10 w-full rounded-[10px] border border-line bg-surface px-3 text-[14px]"
                 />
               </div>
             </div>
 
-            <label className="flex items-start gap-3 rounded-xl border border-border p-3 cursor-pointer">
+            <label className="flex cursor-pointer items-start gap-3 rounded-[12px] border border-line p-3">
               <input
                 type="checkbox"
                 checked={settings.demoModeEnabled}
                 onChange={(e) =>
-                  setSettings((s) => ({ ...s, demoModeEnabled: e.target.checked }))
+                  setSettings((s) => ({
+                    ...s,
+                    demoModeEnabled: e.target.checked,
+                  }))
                 }
-                className="mt-1 accent-blue-600"
+                className="mt-1 accent-[#FFB627]"
               />
               <div>
-                <div className="flex items-center gap-1.5 text-xs font-semibold">
-                  <FlaskConical className="h-3.5 w-3.5 text-amber-600" />
-                  Include Illustrative Demo Catalog
+                <div className="flex items-center gap-1.5 text-[13px] font-semibold">
+                  <FlaskConical className="h-3.5 w-3.5 text-marigold" />
+                  Show sample catalog
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
-                  Demo entries are always labeled with a Demo Data badge and never mixed silently with verified or user-added URLs.
+                <p className="mt-0.5 text-[12px] text-muted-foreground">
+                  Sample products use fictional brands and are always tagged Sample.
                 </p>
               </div>
             </label>
           </CardContent>
         </Card>
 
-        {/* Configurable Heuristic Weights */}
+        {/* Shared Scoring Weights Editor */}
         <Card className="lg:col-span-2">
           <CardContent className="p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-base font-bold">Default Scoring Weights</h2>
-                <p className="text-xs text-muted-foreground">
-                  ShopWise AI normalizes weights automatically to 100%. Raw total: {weightTotal}%
-                </p>
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() =>
-                  setSettings((s) => ({
-                    ...s,
-                    scoringWeights: DEFAULT_SETTINGS.scoringWeights,
-                  }))
-                }
-              >
-                Reset Defaults
-              </Button>
+            <div>
+              <h2 className="font-display text-[1.1rem] font-bold">
+                Scoring weights
+              </h2>
+              <p className="text-[13px] text-muted-foreground">
+                Synced directly with the Scoring weights drawer inside the Shopping assistant.
+              </p>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              {(
-                [
-                  ["requirementMatch", "Requirement Match"],
-                  ["specifications", "Specifications"],
-                  ["valueForMoney", "Value for Money"],
-                  ["reviewEvidence", "Review Evidence"],
-                  ["warrantySupport", "Warranty & Support"],
-                ] as [keyof ScoringWeights, string][]
-              ).map(([key, label]) => (
-                <div key={key} className="rounded-xl bg-surface-muted p-3">
-                  <div className="flex justify-between text-xs font-medium mb-2">
-                    <span>{label}</span>
-                    <span className="tabular-nums font-bold text-blue-600">
-                      {settings.scoringWeights[key]}%
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={80}
-                    value={settings.scoringWeights[key]}
-                    onChange={(e) =>
-                      setSettings((s) => ({
-                        ...s,
-                        scoringWeights: {
-                          ...s.scoringWeights,
-                          [key]: Number(e.target.value),
-                        },
-                      }))
-                    }
-                    className="w-full accent-blue-600"
-                  />
-                </div>
-              ))}
-            </div>
+            <ScoringWeightsEditor
+              weights={settings.scoringWeights}
+              onChange={handleWeightsChange}
+            />
           </CardContent>
         </Card>
 
         {/* Privacy & Local Data */}
         <Card className="lg:col-span-2">
-          <CardContent className="p-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-mint/20 text-[#11805D] dark:text-mint">
                 <ShieldCheck className="h-5 w-5" />
               </span>
               <div>
-                <h2 className="text-sm font-bold">Privacy & Local Storage</h2>
-                <p className="text-xs text-muted-foreground max-w-xl mt-0.5">
-                  ShopWise AI stores zero payment details and sends no background telemetry. Your wishlist, sessions, and custom products stay inside your browser unless you clear or export them.
+                <h2 className="font-display text-[1rem] font-bold">
+                  Privacy and local storage
+                </h2>
+                <p className="mt-0.5 max-w-xl text-[13px] text-muted-foreground">
+                  ShopWise stores no payment details. Your wishlist, searches, and custom products stay inside this browser.
                 </p>
               </div>
             </div>
@@ -244,7 +221,7 @@ export default function SettingsPage() {
               </Button>
               <Button variant="danger" size="sm" onClick={handleClear}>
                 <Trash2 className="h-3.5 w-3.5" />
-                Clear Data
+                Clear all
               </Button>
             </div>
           </CardContent>
