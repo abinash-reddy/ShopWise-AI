@@ -1,0 +1,302 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* Bazaar Night Core Palette */
+  --midnight: #15123b;
+  --midnight-2: #221d5c;
+  --midnight-deep: #100e2e;
+  --marigold: #ffb627;
+  --chilli: #ff6b57;
+  --mint: #2fd3a0;
+  --lavender: #b9a7ff;
+  --cloud: #f6f5ff;
+  --ink: #1a1838;
+  --mist: #6e6a99;
+  --mist-dark: #b8b4e0;
+
+  /* Light Mode Section & UI Tokens */
+  --paper: #ffffff;
+  --shelf: var(--cloud);
+  --slate: var(--mist);
+  --line: #e4e1f5;
+  --ink-fg: #ffffff;
+  --marigold-ink: #1a1838;
+  --deal: #137a58;
+
+  /* Semantic aliases for existing inner app routes */
+  --background: #ffffff;
+  --surface: #ffffff;
+  --surface-muted: var(--cloud);
+  --foreground: var(--ink);
+  --muted-foreground: var(--mist);
+  --border: var(--line);
+  --primary: var(--midnight);
+  --primary-foreground: #ffffff;
+  --secondary: var(--marigold);
+  --secondary-foreground: var(--ink);
+  --accent-soft: #efecff;
+  --ring: var(--marigold);
+}
+
+.dark {
+  /* Dark Mode Section & UI Tokens */
+  --paper: #100e2e;
+  --shelf: #15123b;
+  --slate: var(--mist-dark);
+  --line: #2c2761;
+  --ink-fg: #15123b;
+  --marigold-ink: #1a1838;
+  --deal: var(--mint);
+
+  /* Semantic aliases for existing inner app routes */
+  --background: #100e2e;
+  --surface: #15123b;
+  --surface-muted: #1b174a;
+  --foreground: #f6f5ff;
+  --muted-foreground: var(--mist-dark);
+  --border: #2c2761;
+  --primary: var(--marigold);
+  --primary-foreground: #1a1838;
+  --secondary: var(--marigold);
+  --secondary-foreground: #1a1838;
+  --accent-soft: #221d5c;
+  --ring: var(--marigold);
+}
+
+@theme inline {
+  --color-midnight: var(--midnight);
+  --color-midnight-2: var(--midnight-2);
+  --color-midnight-deep: var(--midnight-deep);
+  --color-marigold: var(--marigold);
+  --color-chilli: var(--chilli);
+  --color-mint: var(--mint);
+  --color-lavender: var(--lavender);
+  --color-cloud: var(--cloud);
+  --color-ink: var(--ink);
+  --color-mist: var(--mist);
+  --color-mist-dark: var(--mist-dark);
+
+  --color-paper: var(--paper);
+  --color-shelf: var(--shelf);
+  --color-slate: var(--slate);
+  --color-line: var(--line);
+  --color-ink-fg: var(--ink-fg);
+  --color-marigold-ink: var(--marigold-ink);
+  --color-deal: var(--deal);
+
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent-soft: var(--accent-soft);
+
+  --font-sans: var(--font-instrument), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-instrument), system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  scroll-behavior: auto;
+}
+
+body {
+  background: var(--paper);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Global accessible keyboard focus */
+:focus-visible {
+  outline: 2px solid var(--marigold);
+  outline-offset: 2px;
+}
+
+/* View Transitions circular theme reveal */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Subtle 3% noise texture overlay for hero */
+.bazaar-noise {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity: 0.03;
+  pointer-events: none;
+}
+
+/* Hero drifting radial glows (transform-only, 20-30s GPU loops) */
+@keyframes glowDriftA {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-40px, 32px, 0) scale(1.08); }
+}
+@keyframes glowDriftB {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(44px, -28px, 0) scale(1.1); }
+}
+@keyframes glowDriftC {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-28px, -24px, 0) scale(1.06); }
+}
+
+.glow-drift-a {
+  animation: glowDriftA 22s ease-in-out infinite;
+}
+.glow-drift-b {
+  animation: glowDriftB 26s ease-in-out infinite;
+}
+.glow-drift-c {
+  animation: glowDriftC 30s ease-in-out infinite;
+}
+
+/* Rotating conic-gradient border for live demo shortlist card */
+@property --conic-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes rotateConic {
+  to {
+    --conic-angle: 360deg;
+  }
+}
+
+.shortlist-conic-border {
+  position: relative;
+  border-radius: 21px;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--conic-angle),
+    #ffb627,
+    #ff6b57,
+    #b9a7ff,
+    #2fd3a0,
+    #ffb627
+  );
+  animation: rotateConic 8s linear infinite;
+}
+
+/* Button light shine sweep */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%) skewX(-20deg);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.45),
+    transparent
+  );
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.btn-shine:hover::after {
+  transform: translateX(120%) skewX(-20deg);
+}
+
+/* Search focus pulse ring */
+@keyframes marigoldPulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 182, 39, 0.55); }
+  100% { box-shadow: 0 0 0 10px rgba(255, 182, 39, 0); }
+}
+
+.search-focus-pulse:focus-within {
+  box-shadow: 0 0 0 2px #ffb627;
+  animation: marigoldPulse 600ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+/* Floating chip bobbing */
+@keyframes chipBob {
+  0%, 100% { transform: translate3d(0, -6px, 0); }
+  50% { transform: translate3d(0, 6px, 0); }
+}
+.chip-bob-1 { animation: chipBob 4.4s ease-in-out infinite; }
+.chip-bob-2 { animation: chipBob 5.2s ease-in-out infinite 0.7s; }
+.chip-bob-3 { animation: chipBob 6s ease-in-out infinite 1.3s; }
+
+/* Shimmer bar */
+@keyframes shimmerSlide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+.shimmer-bar {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 50%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+  animation: shimmerSlide 1.4s ease-in-out infinite;
+}
+
+/* Paused state when card is offscreen or tab is hidden */
+.anim-paused,
+.anim-paused .glow-drift-a,
+.anim-paused .glow-drift-b,
+.anim-paused .glow-drift-c,
+.anim-paused .chip-bob-1,
+.anim-paused .chip-bob-2,
+.anim-paused .chip-bob-3,
+.anim-paused .shimmer-bar::after {
+  animation-play-state: paused !important;
+}
+
+/* Respect reduced motion globally */
+@media (prefers-reduced-motion: reduce) {
+  .glow-drift-a,
+  .glow-drift-b,
+  .glow-drift-c,
+  .shortlist-conic-border,
+  .chip-bob-1,
+  .chip-bob-2,
+  .chip-bob-3,
+  .shimmer-bar::after,
+  .search-focus-pulse:focus-within {
+    animation: none !important;
+  }
+  .btn-shine::after {
+    display: none;
+  }
+}
+
+/* Keep theme crossfade smooth when View Transitions API isn't used */
+body,
+header,
+section,
+footer {
+  transition: background-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
