@@ -3,16 +3,22 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[10px] text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[10px] text-[14px] font-medium transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold disabled:pointer-events-none disabled:opacity-50 cursor-pointer active:scale-[0.97]",
   {
     variants: {
       variant: {
-        default: "bg-ink text-ink-fg hover:opacity-90",
-        solid: "bg-ink text-ink-fg hover:opacity-90",
-        outline: "border border-line bg-paper text-ink hover:border-ink",
-        ghost: "text-slate hover:text-ink hover:bg-shelf",
-        secondary: "bg-shelf text-ink border border-line hover:border-ink",
-        danger: "bg-red-700 text-white hover:bg-red-800",
+        default:
+          "bg-marigold text-ink font-semibold hover:brightness-95",
+        solid:
+          "bg-midnight text-white hover:bg-midnight-2 dark:bg-marigold dark:text-ink dark:font-semibold dark:hover:brightness-95",
+        outline:
+          "border border-line bg-surface text-foreground hover:border-foreground/40 hover:bg-surface-muted",
+        ghost:
+          "text-muted-foreground hover:text-foreground hover:bg-surface-muted",
+        secondary:
+          "bg-surface-muted text-foreground border border-line hover:border-foreground/30",
+        danger:
+          "bg-chilli text-ink font-semibold hover:brightness-95",
       },
       size: {
         default: "h-10 px-4 py-2",

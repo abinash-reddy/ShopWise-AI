@@ -20,22 +20,22 @@
   --paper: #ffffff;
   --shelf: var(--cloud);
   --slate: var(--mist);
-  --line: #e4e1f5;
+  --line: #e6e4f2;
   --ink-fg: #ffffff;
   --marigold-ink: #1a1838;
   --deal: #137a58;
 
-  /* Semantic aliases for existing inner app routes */
-  --background: #ffffff;
+  /* Semantic aliases for app pages */
+  --background: var(--cloud);
   --surface: #ffffff;
-  --surface-muted: var(--cloud);
+  --surface-muted: #eeecfa;
   --foreground: var(--ink);
   --muted-foreground: var(--mist);
   --border: var(--line);
-  --primary: var(--midnight);
-  --primary-foreground: #ffffff;
-  --secondary: var(--marigold);
-  --secondary-foreground: var(--ink);
+  --primary: var(--marigold);
+  --primary-foreground: var(--ink);
+  --secondary: var(--midnight);
+  --secondary-foreground: #ffffff;
   --accent-soft: #efecff;
   --ring: var(--marigold);
 }
@@ -45,18 +45,18 @@
   --paper: #100e2e;
   --shelf: #15123b;
   --slate: var(--mist-dark);
-  --line: #2c2761;
+  --line: #2a2652;
   --ink-fg: #15123b;
   --marigold-ink: #1a1838;
   --deal: var(--mint);
 
-  /* Semantic aliases for existing inner app routes */
+  /* Semantic aliases for app pages */
   --background: #100e2e;
-  --surface: #15123b;
-  --surface-muted: #1b174a;
+  --surface: #18153f;
+  --surface-muted: #221d5c;
   --foreground: #f6f5ff;
   --muted-foreground: var(--mist-dark);
-  --border: #2c2761;
+  --border: #2a2652;
   --primary: var(--marigold);
   --primary-foreground: #1a1838;
   --secondary: var(--marigold);
