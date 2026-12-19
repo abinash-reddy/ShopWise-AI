@@ -568,20 +568,20 @@ function ShopAssistantContent() {
         </>
       }
     >
-      {/* Single Sample Data Banner */}
+      {/* Single Official Store Attribution Banner */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-line bg-surface px-4 py-2.5 text-[13px]">
         <span className="inline-flex items-center gap-2 text-muted-foreground">
           <Info className="h-4 w-4 shrink-0 text-mist dark:text-lavender" />
           {includeDemo
-            ? "You're viewing sample products. Turn off sample data to search real stores."
-            : "Sample products are hidden. Showing only links or items you added."}
+            ? "Products link to official Indian brand stores. Prices are indicative — click View on store to confirm live price and stock."
+            : "Built-in catalog hidden. Showing only links or items you added."}
         </span>
         <button
           type="button"
           onClick={toggleSampleData}
           className="rounded-full border border-line bg-surface-muted px-3 py-1 text-[12px] font-semibold text-foreground hover:border-foreground/40 cursor-pointer"
         >
-          {includeDemo ? "Turn off sample data" : "Turn on sample data"}
+          {includeDemo ? "Hide built-in catalog" : "Show built-in catalog"}
         </button>
       </div>
 
@@ -1037,8 +1037,19 @@ function ShopAssistantContent() {
 
                         {/* Actions */}
                         <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3.5">
+                          {p.productUrl && (
+                            <a
+                              href={p.productUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <Button size="sm">View on store</Button>
+                            </a>
+                          )}
                           <Link href={`/product/${p.id}`}>
-                            <Button size="sm">View details</Button>
+                            <Button variant={p.productUrl ? "outline" : "default"} size="sm">
+                              View details
+                            </Button>
                           </Link>
                           <Button
                             variant={inComp ? "secondary" : "outline"}
@@ -1167,8 +1178,19 @@ function ShopAssistantContent() {
                                   </ul>
                                 </div>
                                 <div className="flex flex-wrap gap-2 pt-1">
+                                  {p.productUrl && (
+                                    <a
+                                      href={p.productUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                    >
+                                      <Button size="sm">View on store</Button>
+                                    </a>
+                                  )}
                                   <Link href={`/product/${p.id}`}>
-                                    <Button size="sm">View details</Button>
+                                    <Button variant={p.productUrl ? "outline" : "default"} size="sm">
+                                      View details
+                                    </Button>
                                   </Link>
                                   <Button
                                     variant={inComp ? "secondary" : "outline"}
