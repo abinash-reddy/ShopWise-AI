@@ -102,6 +102,11 @@ export type RecommendationBadge =
   | "Best Value for Money"
   | "Alternative";
 
+export interface ProductDeltaChip {
+  label: string;
+  tone: "mint" | "chilli" | "neutral";
+}
+
 export interface ProductRecommendation {
   product: Product;
   badge: RecommendationBadge;
@@ -113,6 +118,12 @@ export interface ProductRecommendation {
   disadvantages: string[];
   tradeOffs: string[];
   missingInformation: string[];
+  // Backward-compatible structured output fields (optional for old localStorage records)
+  verdict_line?: string;
+  why_it_fits?: string[];
+  watch_out_for?: string[];
+  not_verified?: string[];
+  vs_top_pick?: ProductDeltaChip[];
 }
 
 export interface ReviewAnalysisResult {

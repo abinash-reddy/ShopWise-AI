@@ -1,5 +1,6 @@
 import type {
   Product,
+  ProductDeltaChip,
   ProductRecommendation,
   RecommendationBadge,
   ScoreBreakdown,
@@ -7,6 +8,7 @@ import type {
   ShoppingRequirements,
 } from "@/types/shopwise";
 import { DEFAULT_SCORING_WEIGHTS } from "@/types/shopwise";
+import { formatCurrency } from "@/lib/utils";
 
 function normalizeWeights(weights: ScoringWeights): ScoringWeights {
   const sum =
@@ -233,6 +235,92 @@ export function scoreProductHeuristic(
   };
 }
 
+function isGenericCategoryOrBudgetLine(line: string): boolean {
+  const lower = line.toLowerCase();
+  return (
+    lower.startsWith("matches category") ||
+    lower.startsWith("within budget") ||
+    lower.startsWith("over budget") ||
+    lower.startsWith("slightly over budget") ||
+    lower.startsWith("exceeds ")
+  );
+}
+
+/**
+ * Computes numeric price & spec differences strictly in code — never from the LLM.
+ */
+export function computeVsTopPick(
+  candidate: Product,
+  topPick: Product
+): ProductDeltaChip[] {
+  if (candidate.id === topPick.id) return [];
+  const chips: ProductDeltaChip[] = [];
+
+  if (candidate.price !== null && topPick.price !== null) {
+    const diff = Math.round(topPick.price - candidate.price);
+    if (diff > 0) {
+      chips.push({
+        label: `${formatCurrency(diff, candidate.currency)} cheaper`,
+        tone: "mint",
+      });
+    } else if (diff < 0) {
+      chips.push({
+        label: `${formatCurrency(Math.abs(diff), candidate.currency)} pricier`,
+        tone: "chilli",
+      });
+    }
+  }
+
+  // Extract simple numeric RAM comparison if both list GB RAM
+  const parseRamGb = (p: Product): number | null => {
+    const ram = p.specs.RAM || p.specs.Memory;
+    if (!ram) return null;
+    const m = ram.match(/(\d+)\s*gb/i);
+    return m ? Number(m[1]) : null;
+  };
+  const candRam = parseRamGb(candidate);
+  const topRam = parseRamGb(topPick);
+  if (candRam !== null && topRam !== null && candRam !== topRam) {
+    chips.push({
+      label: `${candRam} GB vs ${topRam} GB RAM`,
+      tone: candRam > topRam ? "mint" : "chilli",
+    });
+  }
+
+  // Extract simple battery hours comparison if both list hrs
+  const parseBatteryHrs = (p: Product): number | null => {
+    const bat = p.specs.Battery;
+    if (!bat) return null;
+    const m = bat.match(/(\d+(?:\.\d+)?)\s*(?:hrs?|hours?)/i);
+    return m ? Number(m[1]) : null;
+  };
+  const candHrs = parseBatteryHrs(candidate);
+  const topHrs = parseBatteryHrs(topPick);
+  if (candHrs !== null && topHrs !== null && candHrs !== topHrs) {
+    const d = Math.round((candHrs - topHrs) * 10) / 10;
+    chips.push({
+      label: `${d > 0 ? "+" : ""}${d} hrs battery`,
+      tone: d > 0 ? "mint" : "chilli",
+    });
+  }
+
+  // Fallback rating delta if fewer than 2 chips
+  if (
+    chips.length < 2 &&
+    candidate.rating !== null &&
+    topPick.rating !== null &&
+    candidate.rating !== topPick.rating
+  ) {
+    const d = Math.round((candidate.rating - topPick.rating) * 10) / 10;
+    chips.push({
+      label: `${d > 0 ? "+" : ""}${d.toFixed(1)} rating`,
+      tone: d > 0 ? "mint" : "chilli",
+    });
+  }
+
+  return chips.slice(0, 3);
+}
+
 export function buildRecommendations(
   products: Product[],
   requirements: ShoppingRequirements,
@@ -266,6 +354,7 @@ export function buildRecommendations(
   });
 
   scored.sort((a, b) => b.score.total - a.score.total);
+  const topProduct = scored[0]?.product;
 
   // Assign distinct transparent badges
   const usedBadges = new Set<RecommendationBadge>();
@@ -296,38 +385,65 @@ export function buildRecommendations(
     }
     usedBadges.add(badge);
 
+    // Deduplicate generic category & budget lines at the source
+    const cleanSatisfied = item.satisfied.filter((l) => !isGenericCategoryOrBudgetLine(l));
+    const cleanUnsatisfied = item.unsatisfied.filter((l) => !isGenericCategoryOrBudgetLine(l));
+
     const advantages = item.product.pros?.length
       ? item.product.pros
-      : item.satisfied.slice(0, 3);
+      : cleanSatisfied.slice(0, 3);
     const disadvantages = item.product.cons?.length
       ? item.product.cons
-      : item.unsatisfied.length > 0
-      ? item.unsatisfied
-      : ["Verify real-time seller pricing and return policy before ordering."];
+      : cleanUnsatisfied.length > 0
+      ? cleanUnsatisfied
+      : ["Check real-time seller pricing and return policy before ordering."];
+
+    const specHighlights = Object.entries(item.product.specs)
+      .slice(0, 2)
+      .map(([k, v]) => `${k}: ${v}`);
+
+    const why_it_fits = (
+      item.product.pros?.length
+        ? item.product.pros.slice(0, 3)
+        : cleanSatisfied.length > 0
+        ? cleanSatisfied.slice(0, 3)
+        : specHighlights
+    ).slice(0, 3);
+
+    const watch_out_for = (
+      item.product.cons?.length
+        ? item.product.cons.filter((l) => !isGenericCategoryOrBudgetLine(l))
+        : cleanUnsatisfied
+    ).slice(0, 2);
+
+    const verdict_line =
+      idx === 0
+        ? `Strongest overall fit (${item.score.total}/100) for your priorities based on listed specs and warranty.`
+        : badge === "Best Budget Option"
+        ? `Most affordable shortlisted option while keeping the core specs intact.`
+        : badge === "Best Value for Money"
+        ? `Strong spec-to-price balance (${item.score.valueForMoney}/100 value score).`
+        : `Alternative worth considering depending on what you prioritize most.`;
 
     return {
       product: item.product,
       badge,
       score: item.score,
-      whySelected:
-        badge === "Best Overall Match"
-          ? `Highest weighted heuristic score (${item.score.total}/100) for your stated criteria and budget. Not an objective universal ranking.`
-          : badge === "Best Budget Option"
-          ? `Lowest price among shortlisted candidates while retaining core functionality.`
-          : badge === "Best Value for Money"
-          ? `Strong balance of specification coverage and price efficiency (${item.score.valueForMoney}/100 value score).`
-          : badge === "Best Premium Option"
-          ? `Higher-tier option with broader hardware/feature headroom.`
-          : `Solid alternative worth weighing based on your priorities.`,
-      satisfiedRequirements: item.satisfied,
-      unsatisfiedRequirements: item.unsatisfied,
+      whySelected: verdict_line,
+      satisfiedRequirements: cleanSatisfied,
+      unsatisfiedRequirements: cleanUnsatisfied,
       advantages,
       disadvantages,
       tradeOffs:
         item.tradeOffs.length > 0
           ? item.tradeOffs
-          : ["Compare warranty terms and seller reputation directly before purchase."],
+          : ["Compare warranty terms and seller reputation directly before buying."],
       missingInformation: item.missingInfo,
+      verdict_line,
+      why_it_fits,
+      watch_out_for,
+      not_verified: item.missingInfo,
+      vs_top_pick: topProduct ? computeVsTopPick(item.product, topProduct) : [],
     };
   });
 }
