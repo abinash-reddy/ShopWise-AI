@@ -51,7 +51,7 @@ export function getBudgetDelta(
       status: "under",
       amount: diff,
       label: `${formatCurrency(diff, currency)} under budget`,
-      chipClass: "bg-mint/20 text-ink border border-mint/45",
+      chipClass: "bg-mint/20 text-[#11805D] dark:text-mint border border-mint/45",
     };
   }
   if (diff < 0) {
@@ -66,7 +66,7 @@ export function getBudgetDelta(
     status: "exact",
     amount: 0,
     label: "Exactly on budget",
-    chipClass: "bg-mint/20 text-ink border border-mint/45",
+    chipClass: "bg-mint/20 text-[#11805D] dark:text-mint border border-mint/45",
   };
 }
 
